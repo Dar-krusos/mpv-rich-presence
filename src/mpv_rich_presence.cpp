@@ -266,6 +266,9 @@ auto mpv_open_cplugin_impl(mpv_handle* ctx) -> int
             if (is_series)
             {
                 activity_name = std::regex_replace(state.media_filename, pattern, "$1");
+                if (std::regex_match(state.media_title, pattern)) {
+                    state.media_title = "";
+                }
 
                 auto s = std::regex_replace(state.media_filename, pattern, "$2");
                 s.erase(0, s.find_first_not_of('0'));
@@ -292,7 +295,7 @@ auto mpv_open_cplugin_impl(mpv_handle* ctx) -> int
         state.discord_api->Discord_Activity_SetType(&activity.get(), activity_type);
         state.discord_api->Discord_Activity_SetStatusDisplayType(&activity.get(), &display_type);
         state.discord_api->Discord_Activity_SetName(&activity.get(), { activity_name.data(), activity_name.size() });
-        state.discord_api->Discord_Activity_SetDetails(&activity.get(), is_series || !state.media_artist.empty() ? &activity_details : nullptr);
+        state.discord_api->Discord_Activity_SetDetails(&activity.get(), is_series && !state.media_title.empty() || !state.media_artist.empty() ? &activity_details : nullptr);
         state.discord_api->Discord_Activity_SetState(&activity.get(), is_series || !state_string.empty() ? &activity_state : nullptr);
 
         auto timestamps = discord_activity_timestamps { state.discord_api };
